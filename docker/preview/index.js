@@ -1,14 +1,22 @@
 const express = require('express');
 const axios = require('axios');
+const { createClient } = require('redis');
 const app = express();
 
 app.use(express.static('public'));
 
+const redisHost = process.env.REDIS_HOST || 'redis';
+const redisUrl = `redis://${redisHost}:6379`;
+const redisClient = createClient({ url: redisUrl });
+
+redisClient.on('error', (err) => console.log('Redis Client Error', err));
+
+(async () => {
+  await redisClient.connect();
+})();
+
 /**
  * GitHub HTML Preview Server
- * 
- * This server fetches HTML content from GitHub and serves it.
- * It handles both public and private repositories using the provided proxy token.
  */
 app.get('/', async (req, res) => {
   const queryKeys = Object.keys(req.query);
@@ -16,41 +24,65 @@ app.get('/', async (req, res) => {
     return res.status(400).send('No GitHub URL provided');
   }
 
-  // The first query parameter is the GitHub URL
   const githubUrl = queryKeys[0];
-  
-  // Extract proxy token if present (usually the second parameter)
   const proxyToken = queryKeys.length > 1 ? queryKeys[1] : null;
 
   try {
-    // Convert GitHub blob URL to raw URL
-    // From: https://github.com/USER/REPO/blob/BRANCH/PATH/TO/FILE.html
-    // To:   https://raw.githubusercontent.com/USER/REPO/BRANCH/PATH/TO/FILE.html
-    const rawUrl = githubUrl
-      .replace('github.com', 'raw.githubusercontent.com')
-      .replace('/blob/', '/');
-
-    console.log(`Fetching: ${rawUrl}`);
-
+    let rawUrl = githubUrl;
     const headers = {};
-    // In a real implementation, the proxyToken would be exchanged for a real GitHub token
-    // or used to identify a session that has the token.
-    // For this mock-to-real transition, we'll assume the token might be passed if available.
-    
+
+    // Retrieve token from Redis
+    if (proxyToken) {
+        try {
+            const githubToken = await redisClient.get(proxyToken);
+            if (githubToken) {
+                headers['Authorization'] = `token ${githubToken}`;
+                console.log('Using GitHub token from Redis');
+            } else {
+                console.log('Proxy token not found or expired');
+            }
+        } catch (err) {
+            console.error('Error retrieving token from Redis', err);
+        }
+    }
+
+    // Determine the fetch URL
+    // Format: https://github.com/USER/REPO/blob/BRANCH/PATH
+    const githubRegex = /github\.com\/([^\/]+)\/([^\/]+)\/blob\/([^\/]+)\/(.+)/;
+    const match = githubUrl.match(githubRegex);
+
+    if (match && headers['Authorization']) {
+        // If we have a token, use GitHub API to support private repos
+        const [, user, repo, branch, path] = match;
+        // Use the API URL format
+        // Encode path components to handle special characters (e.g. Japanese)
+        const encodedPath = path.split('/').map(encodeURIComponent).join('/');
+        rawUrl = `https://api.github.com/repos/${user}/${repo}/contents/${encodedPath}?ref=${branch}`;
+        headers['Accept'] = 'application/vnd.github.v3.raw';
+        console.log(`Using GitHub API: ${rawUrl}`);
+    } else {
+        // Fallback or public repo
+        rawUrl = githubUrl
+          .replace('github.com', 'raw.githubusercontent.com')
+          .replace('/blob/', '/');
+        console.log(`Using Raw URL: ${rawUrl}`);
+    }
+
     const response = await axios.get(rawUrl, {
       headers,
-      responseType: 'text'
+      responseType: 'text' // We want the raw HTML content
     });
 
-    // Set correct content type for HTML
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    
-    // Basic security headers to allow previewing
     res.setHeader('Content-Security-Policy', "default-src 'self' 'unsafe-inline' 'unsafe-eval' *; img-src * data:; style-src 'self' 'unsafe-inline' *;");
     
     res.send(response.data);
   } catch (error) {
     console.error('Error fetching HTML:', error.message);
+    if (error.response) {
+        console.error('Status:', error.response.status);
+        console.error('Data:', JSON.stringify(error.response.data).substring(0, 200));
+    }
     
     const fullUrl = req.protocol + '://' + req.get('host') + req.originalUrl;
     const html = `
@@ -73,5 +105,5 @@ app.get('/', async (req, res) => {
 
 const PORT = process.env.PORT || 4000;
 app.listen(PORT, () => {
-  console.log(`Mock Preview server listening on ${PORT}`);
+  console.log(`Preview server listening on ${PORT}`);
 });

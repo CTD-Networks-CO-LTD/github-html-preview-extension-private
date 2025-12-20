@@ -28,6 +28,11 @@ services:
       - DEFAULT_EMAIL=${LETSENCRYPT_EMAIL}
     restart: always
 
+  redis:
+    image: redis:alpine
+    container_name: redis
+    restart: always
+
   api:
     build: ./docker/api
     expose:
@@ -37,6 +42,9 @@ services:
       - VIRTUAL_PORT=3000
       - LETSENCRYPT_HOST=${API_DOMAIN}
       - LETSENCRYPT_EMAIL=${LETSENCRYPT_EMAIL}
+      - REDIS_HOST=redis
+    depends_on:
+      - redis
     restart: unless-stopped
 
   preview:
@@ -48,6 +56,9 @@ services:
       - VIRTUAL_PORT=4000
       - LETSENCRYPT_HOST=${PREVIEW_DOMAIN}
       - LETSENCRYPT_EMAIL=${LETSENCRYPT_EMAIL}
+      - REDIS_HOST=redis
+    depends_on:
+      - redis
     restart: unless-stopped
 
 volumes:
