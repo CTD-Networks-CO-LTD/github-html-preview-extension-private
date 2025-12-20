@@ -33,9 +33,9 @@ services:
     expose:
       - "3000"
     environment:
-      - VIRTUAL_HOST=api.example.com
+      - VIRTUAL_HOST=${API_DOMAIN}
       - VIRTUAL_PORT=3000
-      - LETSENCRYPT_HOST=api.example.com
+      - LETSENCRYPT_HOST=${API_DOMAIN}
       - LETSENCRYPT_EMAIL=${LETSENCRYPT_EMAIL}
     restart: unless-stopped
 
@@ -44,9 +44,9 @@ services:
     expose:
       - "4000"
     environment:
-      - VIRTUAL_HOST=github-html-preview.example.com
+      - VIRTUAL_HOST=${PREVIEW_DOMAIN}
       - VIRTUAL_PORT=4000
-      - LETSENCRYPT_HOST=github-html-preview.example.com
+      - LETSENCRYPT_HOST=${PREVIEW_DOMAIN}
       - LETSENCRYPT_EMAIL=${LETSENCRYPT_EMAIL}
     restart: unless-stopped
 

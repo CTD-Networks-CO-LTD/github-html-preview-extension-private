@@ -15,13 +15,15 @@ fi
 # 2. Install Node.js and npm if not present (Ubuntu 24.04)
 if ! command -v node &> /dev/null; then
     echo "Node.js not found. Installing Node.js..."
-    sudo apt update
-    sudo apt install -y nodejs npm
+    apt update
+    apt install -y nodejs npm
 fi
 
 # 3. Install dependencies
 echo "Installing npm dependencies..."
 npm install
+npm install dotenv --save-dev
+chown -R $SUDO_USER:$SUDO_USER .
 
 # 4. Build the extension
 echo "Building the extension..."

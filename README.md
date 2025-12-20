@@ -32,9 +32,17 @@ sudo vi .env
 
 設定例:
 ```env
+# Example .env for build-time configuration
+# Set your API base URL (no trailing slash preferred)
 API_BASE_URL=https://api.example.com
+API_DOMAIN=api.example.com
+
+# Set your preview site base URL (no trailing slash)
 PREVIEW_BASE_URL=https://github-html-preview.example.com
-LETSENCRYPT_EMAIL=your-email@example.com
+PREVIEW_DOMAIN=github-html-preview.example.com
+
+# Email for Let's Encrypt notifications (Required for HTTPS setup)
+LETSENCRYPT_EMAIL=mail@example.com
 ```
 
 ### 3. サーバの起動
