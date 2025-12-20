@@ -20,6 +20,7 @@ forked from [dohyeon5626/github-html-preview-extension](https://github.com/dohye
 
 ```bash
 git clone https://github.com/CTD-Networks-CO-LTD/github-html-preview-extension-private
+cd github-html-preview-extension-private
 ```
 
 ### 2. 環境変数の設定
