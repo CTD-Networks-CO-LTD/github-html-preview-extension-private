@@ -1,6 +1,7 @@
 import { getProxyToken } from "../shared/api";
 import { getData } from "../shared/chrome";
 import { StorageType } from "../shared/type";
+import { PREVIEW_BASE_URL } from "../shared/config";
 
 export const isOauthTokenEnable = async (): Promise<boolean> => {
     const data = await getData([StorageType.GITHUB_OAUTH_TOKEN]);
