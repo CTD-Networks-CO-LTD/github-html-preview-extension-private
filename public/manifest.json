@@ -5,7 +5,7 @@
     "manifest_version": 3,
 
     "permissions": ["storage", "scripting", "contextMenus", "identity"],
-    "host_permissions" : ["https://github.com/*", "https://github-html-preview.dohyeon5626.com/*"],
+    "host_permissions" : ["https://github.com/*", "__PREVIEW_HOST__/*"],
 
     "icons": {
       "16": "icon/16.png",
@@ -35,7 +35,7 @@
           "js": ["html-page-content.js"]
       },
       {
-        "matches": ["https://github-html-preview.dohyeon5626.com/*"],
+        "matches": ["__PREVIEW_HOST__/*"],
         "js": ["preview-page-content.js"]
       }
     ],

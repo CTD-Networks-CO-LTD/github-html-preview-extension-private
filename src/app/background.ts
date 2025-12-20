@@ -1,5 +1,6 @@
 import { addContextMenusOnClickedListener, addMessageListener, addOnCommandListener, addRuntimeInstalledListener, addTabUpdatedListener, createContextMenu, createTab, executeScript, executeScriptFile, getActiveTab, getData, getRedirectUrl, launchWebAuthFlow, queryInTab, removeTab, setData, updateTab } from '../shared/chrome';
 import { getGithubOauthToken, getProxyToken } from '../shared/api';
+import { API_BASE_URL } from '../shared/config';
 import { MessageType, StorageType } from '../shared/type';
 import { getHtmlPreviewPageUrl } from '../core/auth-service';
 
@@ -43,7 +44,7 @@ addMessageListener(
             if(request.action === MessageType.START_OAUTH) {
                 const redirectUrl = getRedirectUrl("github");
                 await launchWebAuthFlow(
-                    `https://api.dohyeon5626.com/github-html-preview/github-oauth/authorize?redirectUri=${redirectUrl}`,
+                    `${API_BASE_URL}/github-html-preview/github-oauth/authorize?redirectUri=${redirectUrl}`,
                     async (responseUrl) => {
                         if (responseUrl) {
                             const code = new URL(responseUrl).searchParams.get('code');
