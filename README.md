@@ -1,6 +1,9 @@
 # Github Html Preview — VPS (Ubuntu 24.04) / Docker 環境でのセットアップ手順
 
-このリポジトリは元の拡張実装をベースに、
+forked from [dohyeon5626/github-html-preview-extension](https://github.com/dohyeon5626/github-html-preview-extension)
+<p>This Chrome extension allows you to instantly preview HTML files on GitHub. With a single click, you can see the rendered HTML in a new tab, and it also supports private repositories when configured with your GitHub token.</p>
+
+このリポジトリでは元の拡張実装をベースに、
 <br>元のハードコードされていたAPI サーバ（ https://api.dohyeon5626.com ）とプレビューサーバ（ https://github-html-preview.dohyeon5626.com ）を
 <br>利用者独自のHTTPS 環境で起動する Docker Compose テンプレートおよび自動化スクリプトを追加しました。
 <br>`nginx-proxy` と `acme-companion` を使用して、Let's Encrypt による SSL 証明書の自動取得・更新を行います。
