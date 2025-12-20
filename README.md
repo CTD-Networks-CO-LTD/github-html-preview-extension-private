@@ -20,7 +20,8 @@
 `.env` ファイルを編集して、実際のドメインとメールアドレスを設定します。
 
 ```bash
-nano .env
+sudo cp -p env.sample .env
+sudo vi .env
 ```
 
 設定例:
