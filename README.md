@@ -81,8 +81,7 @@ sudo bash ./build.sh
 
 ## ファイル構成（追加・更新分）
 - `docker-compose.yml`: HTTPS/Let's Encrypt 対応のコンテナ構成
-- `vps-setup.sh`: Ubuntu 24.04 向け環境構築スクリプト
 - `build.sh`: 拡張機能自動ビルドスクリプト
 - `.env.example`: 環境変数のテンプレート
-- `docker/api/*`: 簡易 API モックサーバ
+- `docker/api/*`: 簡易 API サーバ
 - `docker/preview/*`: 簡易プレビューサーバ
