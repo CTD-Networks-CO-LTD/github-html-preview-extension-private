@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Github Html Preview — VPS (Ubuntu 24.04) / Docker Setup Instructions</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; line-height: 1.6; padding: 24px; max-width: 900px; margin: auto; }
+    pre { background:#f6f8fa; padding:12px; overflow:auto; border-radius:6px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", "Courier New", monospace; }
+    h1,h2 { color:#111827; }
+    a { color:#0366d6; text-decoration:none; }
+  </style>
+</head>
+<body>
+  <h1>Github Html Preview — Setup Instructions for VPS (Ubuntu 24.04) / Docker Environment</h1>
+
+  <p>forked from <a href="https://github.com/dohyeon5626/github-html-preview-extension">dohyeon5626/github-html-preview-extension</a></p>
+
+  <p>This Chrome extension allows you to instantly preview HTML files on GitHub. With a single click you can open a rendered view of an HTML file in a new tab. It also supports private repositories when configured with a GitHub token.</p>
+
+  <p>Based on the original extension implementation, this repository adds Docker Compose templates and automation scripts to run the originally hard-coded API server (https://api.dohyeon5626.com) and preview server (https://github-html-preview.dohyeon5626.com) in your own HTTPS environment. It uses <code>nginx-proxy</code> and <code>acme-companion</code> to automatically obtain and renew SSL certificates via Let's Encrypt.</p>
+
+  <h2>Prerequisites</h2>
+  <ul>
+    <li>You own a publicly accessible domain (e.g. <code>example.com</code>) and have DNS pointing the domain to the server's IP.</li>
+    <li>Ports 80 and 443 must be open.</li>
+    <li>Ubuntu 24.04 VPS (recommended) or any environment capable of running Docker.</li>
+    <li>Docker Engine installed and available to the user who will run the services.</li>
+  </ul>
+
+  <h2>Overview of Steps</h2>
+
+  <h3>1. Clone the repository</h3>
+  <pre><code class="language-bash">git clone https://github.com/CTD-Networks-CO-LTD/github-html-preview-extension-private
+cd github-html-preview-extension-private</code></pre>
+
+  <h3>2. Configure environment variables</h3>
+  <p>Edit the <code>.env</code> file to set your actual domain names and email address.</p>
+  <pre><code class="language-bash">sudo cp -p env.example .env
+sudo vi .env</code></pre>
+
+  <p>Example settings:</p>
+  <pre><code class="language-env"># Example .env for build-time configuration
+# Set your API base URL (no trailing slash preferred)
+API_BASE_URL=https://api.example.com
+API_DOMAIN=api.example.com
+
+# Set your preview site base URL (no trailing slash)
+PREVIEW_BASE_URL=https://github-html-preview.example.com
+PREVIEW_DOMAIN=github-html-preview.example.com
+
+# Email for Let's Encrypt notifications (Required for HTTPS setup)
+LETSENCRYPT_EMAIL=mail@example.com</code></pre>
+
+  <h3>3. Start the servers</h3>
+  <p>Use Docker Compose to start the reverse proxy and the services:</p>
+  <pre><code class="language-bash">docker compose up -d</code></pre>
+
+  <p>This will start the following containers:</p>
+  <ul>
+    <li><code>nginx-proxy</code>: reverse proxy</li>
+    <li><code>acme-companion</code>: automatic Let's Encrypt certificate issuance</li>
+    <li><code>api</code>: API server (https://api.example.com)</li>
+    <li><code>preview</code>: preview server (https://github-html-preview.example.com)</li>
+  </ul>
+
+  <h3>4. Build the extension</h3>
+  <p>Build the extension on the VPS. The build script will automatically install Node.js (if needed) and run the build.</p>
+  <pre><code class="language-bash">sudo bash ./build.sh</code></pre>
+
+  <p>On success a <code>dist</code> directory will be created. The <code>manifest.json</code> inside that directory is automatically rewritten to use the domains defined in <code>.env</code>.</p>
+
+  <h3>5. Load into your browser</h3>
+  <ol>
+    <li>Download the <code>dist</code> folder from the VPS to your local PC.</li>
+    <li>Open Chrome's extensions page (<code>chrome://extensions</code>) and enable "Developer mode".</li>
+    <li>Choose "Load unpacked" and select the downloaded <code>dist</code> folder.</li>
+  </ol>
+
+  <h2>Notes / Security</h2>
+  <ul>
+    <li><strong>Domain ownership</strong>: Let's Encrypt issues certificates only for domains that are accessible from the public Internet.</li>
+    <li><strong>API implementation</strong>: The Docker-provided API in this repository is a mock. For production use, implement proper authentication and token protection.</li>
+    <li><strong>Secret management</strong>: Only client-side URL configuration should be stored in <code>.env</code>. Keep server-side secrets managed separately and securely.</li>
+  </ul>
+
+  <h2>Files Added / Updated</h2>
+  <ul>
+    <li><code>docker-compose.yml</code>: Container configuration with HTTPS / Let's Encrypt support</li>
+    <li><code>vps-setup.sh</code>: Environment setup script for Ubuntu 24.04</li>
+    <li><code>build.sh</code>: Automated extension build script</li>
+    <li><code>.env.example</code>: Environment variable template</li>
+    <li><code>docker/api/*</code>: Simple API mock server</li>
+    <li><code>docker/preview/*</code>: Simple preview server</li>
+  </ul>
+
+  <hr />
+  <p>End of translation.</p>
+</body>
+</html>
