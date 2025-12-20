@@ -1,7 +1,8 @@
 import axios from "axios";
+import { API_BASE_URL } from "./config";
 
 const baseAxios = () => axios.create({
-    baseURL: 'https://api.dohyeon5626.com'
+    baseURL: API_BASE_URL
 });
 
 export interface TokenProxylResponse {

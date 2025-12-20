@@ -18,8 +18,9 @@ export const getHtmlPreviewPageUrl = async (url: string, user: string, repo: str
         tokenList.push(data[StorageType.INPUT_TOKEN]);
     }
 
+    const base = PREVIEW_BASE_URL.endsWith('/') ? PREVIEW_BASE_URL.slice(0, -1) : PREVIEW_BASE_URL;
     if (tokenList.length === 0)
-        return `https://github-html-preview.dohyeon5626.com/?${url}`
+        return `${base}/?${url}`
     else
-        return `https://github-html-preview.dohyeon5626.com/?${url}&${await getProxyToken(user, repo, tokenList)}&${new Date().getTime()}`
+        return `${base}/?${url}&${await getProxyToken(user, repo, tokenList)}&${new Date().getTime()}`
 }
