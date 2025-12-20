@@ -26,7 +26,7 @@ git clone https://github.com/CTD-Networks-CO-LTD/github-html-preview-extension-p
 `.env` ファイルを編集して、実際のドメインとメールアドレスを設定します。
 
 ```bash
-sudo cp -p env.sample .env
+sudo cp -p env.exsample .env
 sudo vi .env
 ```
 
