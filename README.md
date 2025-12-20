@@ -15,6 +15,9 @@
 
 ### 1. リポジトリのクローン
 
+```bash
+git clone https://github.com/CTD-Networks-CO-LTD/github-html-preview-extension-private
+```
 
 ### 2. 環境変数の設定
 `.env` ファイルを編集して、実際のドメインとメールアドレスを設定します。
